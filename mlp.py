@@ -25,17 +25,8 @@ class MLP(nn.Module):
         )
 
     def forward(self, x, t):
-        # x: [B, 2], t: [1]
-        t = t.view(-1, 1)
+        # x: [B, 2], t: [B, 1]
         x = torch.cat([x, t], dim=1)
 
         return self.net(x)
 
-
-if __name__ == "__main__":
-    model = MLP()
-    x = torch.tensor([[1.0, 2.0]])   # [1, 2]
-    timestep = torch.tensor(1.0)
-    print(model)
-    output = model(x=x, t=timestep)
-    print(output)
