@@ -72,6 +72,7 @@ def train_fm(seed=0, steps=10000, batch_size=256, val_set_size=2048):
                 print(f"    val loss {val_loss.item()}")
 
     plot_losses(train_losses, val_losses)
+    torch.save(model.state_dict(), "chkpts/fm.pth")
 
 
 if __name__ == "__main__":
