@@ -24,9 +24,11 @@ class MLP(nn.Module):
             nn.Linear(hidden_dim, output_dim),
         )
 
-    def forward(self, x, t):
+    def forward(self, x, t, alpha=None):
         # x: [B, 2], t: [B, 1]
-        x = torch.cat([x, t], dim=1)
+        x = torch.cat([x, t], dim=1) # [B, 3]
+        if alpha is not None:
+            x = torch.cat([x, alpha], dim=1) #[B, 4]
 
         return self.net(x)
 
