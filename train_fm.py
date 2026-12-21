@@ -114,10 +114,11 @@ def train_fm(seed=0, steps=10000, batch_size=256, val_set_size=2048, recursive=F
         train_losses.append(loss.item())
         loss.backward()
         optimizer.step()
-        print(f"Step {step}: train loss {loss.item()}")
+        if step % 1000 == 0:
+            print(f"Step {step}: train loss {loss.item()}", flush=True)
 
         # validation
-        if step % 250 == 0:
+        if step % 1000 == 0:
             val_batch_size = 2048
             model.eval()
             val_x_0 = val_set
@@ -157,7 +158,7 @@ def train_fm(seed=0, steps=10000, batch_size=256, val_set_size=2048, recursive=F
 
 if __name__ == "__main__":
     print("Training baseline flow matching")
-    # train_fm(recursive=False) # baseline flow matching
+    train_fm(recursive=False) # baseline flow matching
 
     print("Training recursive flow matching")
     train_fm(recursive=True, D=2)    # recursive flow matching
