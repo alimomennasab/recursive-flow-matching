@@ -34,6 +34,26 @@ def plot(x_1, generated, recursive):
     fig.savefig(path, dpi=150, bbox_inches="tight")
     plt.close(fig)
 
+def plot_step_grid(x_1, steps=(1, 2, 4, 8), path="figs/step_count_grid.png"):
+    real = sample_8_gaussians(n=len(x_1))
+    os.makedirs(os.path.dirname(path), exist_ok=True)
+
+    fig, axes = plt.subplots(2, len(steps), figsize=(4 * len(steps), 8.5), sharex=True, sharey=True)
+    for col, n in enumerate(steps):
+        for row, (name, rec, color) in enumerate([("FM", False, "tab:blue"), ("RecFM", True, "tab:orange")]):
+            ax = axes[row, col]
+            generated = sample(x_1, n_steps=n, recursive=rec)
+            ax.scatter(real[:, 0], real[:, 1], s=2, c="lightgray", label="real")
+            ax.scatter(generated[:, 0], generated[:, 1], s=2, c=color, alpha=0.5, label="generated")
+            ax.set_title(f"{name}, {n} step" + ("s" if n > 1 else ""))
+            ax.set_aspect("equal")
+            ax.set_xlim(-7, 7)
+            ax.set_ylim(-7, 7)
+
+    fig.suptitle("Sampling step count: FM (top) vs RecFM (bottom)")
+    fig.savefig(path, dpi=150, bbox_inches="tight")
+    plt.close(fig)
+
 @torch.no_grad()
 def sample(x_1, n_steps=50, recursive=False):
     if recursive:
@@ -63,9 +83,12 @@ if __name__ == "__main__":
     x_1 = torch.randn(2000, 2) # x_1, pure noise at t=1
 
     # flow matching baseline
-    x_fm = sample(x_1, n_steps=50, recursive=False)
+    x_fm = sample(x_1, n_steps=2, recursive=False)
     plot(x_1, x_fm, recursive=False)
 
     # recursive flow matching 
-    x_recfm = sample(x_1, n_steps=1, recursive=True)
+    x_recfm = sample(x_1, n_steps=2, recursive=True)
     plot(x_1, x_recfm, recursive=True)
+
+    # step count comparison grid
+    plot_step_grid(x_1, steps=(1, 2, 4, 8))
