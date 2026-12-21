@@ -24,7 +24,7 @@ def plot_losses(train_losses: list, val_losses: list, recursive: bool, val_every
     ax.plot(val_steps, val_losses, label="val", marker="o")
     ax.set_xlabel("step")
     ax.set_ylabel("MSE loss")
-    ax.set_title("Flow matching losses")
+    ax.set_title("Recursive flow matching losses" if recursive else "Flow matching losses")
     ax.legend()
     fig.savefig(path, dpi=150, bbox_inches="tight")
     plt.close(fig)
@@ -133,19 +133,19 @@ def train_fm(seed=0, steps=10000, batch_size=256, val_set_size=2048, recursive=F
                     val_loss = fm_loss(criterion, pred, val_x_0, val_x_1)
                 else:
                     # recursive fm
-                    alpha = sample_alpha(t)
+                    val_alpha = sample_alpha(val_t)
                     preds = []
                     scales = []
                     for i in range(1, D+1):
-                        alpha_i = alpha ** (i - 1)
-                        t_i = t / alpha_i
-                        pred = model(x_t, t_i, alpha_i) 
+                        alpha_i = val_alpha ** (i - 1)
+                        t_i = val_t / alpha_i
+                        pred = model(val_x_t, t_i, alpha_i) 
                         preds.append(pred)
                         scales.append(alpha_i)
 
                     preds = torch.stack(preds)
                     val_alpha_i = torch.stack(scales)
-                    val_loss = recfm_loss(criterion, preds, x_0, x_1, val_alpha_i, lmbda=1)
+                    val_loss = recfm_loss(criterion, preds, val_x_0, val_x_1, val_alpha_i, lmbda=1)
 
                 val_losses.append(val_loss.item())
                 print(f"    val loss {val_loss.item()}")
