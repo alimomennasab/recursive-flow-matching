@@ -53,6 +53,12 @@ In this 8 Gaussian toy dataset setting, RecFM provides a slightly noticeable imp
 
 Some interesting next steps for comparision could be conditioning the backbone on the cluster label of the data samples. Additionally, I could change the dataset from 8 Gaussians to actual images or physic-based states (like the paper).
 
+# Directory and Running
+- `dataset.py`: Generates 2D points from the 8 Gaussians toy distribution.
+- `mlp.py`: Contains the MLP velocity network used by both FM and RecFM.
+- `train_fm.py`: Trains the FM or RecFM model, logs losses, and saves checkpoints.
+- `sampling.py`: Samples from trained checkpoints using the Euler method for both FM and RecFM, then creates plots comparing the generations of both models. 
+
 Run:
 1. `uv run train_fm.py`
 2. `uv run sampling.py`
